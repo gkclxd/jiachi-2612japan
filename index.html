@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>大阪・鳥羽・名古屋 購物卡</title>
+<meta name="claude:search" content="A phone-friendly set of shopping cards for a trip through Osaka, Toba and Nagoya, grouped by city. Each card shows a drawn picture, the Japanese product name, the shop, and a big show-the-clerk mode with ready Japanese questions. A luggage weight meter totals the items checked off against a carry-on allowance.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&family=Noto+Sans+TC:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical travel companion, calm, quick to read in a shop.
+   IDEA: hanging shop tags (値札) — one tag per product, held up to the clerk.
+   PICTURE: carry-on meter filling toward 7 kg; drawn product on every tag.
+   COLOUR/TYPE: kombu green field, per-city accents (Osaka brick, Toba sea, Nagoya gold); Zen Kaku Gothic for Japanese, Noto Sans TC for Chinese.
+   LAYOUT: meter on top, city links, tag grid; full-screen clerk view on tap. */
+:root{color-scheme:light dark;--bg:light-dark(#f2f0ea,#111412);--card:light-dark(#fff,#1b201c);--ink:light-dark(#1c1b18,#ecebe5);--mut:light-dark(#5f5c55,#a6a49c);--line:light-dark(#dedad0,#2e3530);--kombu:light-dark(#23372d,#1a2a22);--osaka:#c8371e;--toba:#1d6f8f;--nagoya:#b98912;--warn:light-dark(#9a3412,#fdba74)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
+.jp{font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
+.band{padding:clamp(22px,4vw,48px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #e9b949;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:var(--kombu);color:#f1efe6}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(18px,4vw,48px);align-items:center}
+.hero h1{font-size:clamp(28px,5vw,46px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+.hero p{margin:0;color:#cfd8cf;max-width:34em}
+.meter{background:#0f1a14;border-radius:18px;padding:18px;border:1px solid #33493d}
+.mtop{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big{font-size:clamp(34px,7vw,52px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.big small{font-size:16px;color:#b7c4b9;font-weight:400}
+.bag{position:relative;height:86px;margin:14px 0 10px;border-radius:14px;border:3px solid #cbd5cc;overflow:hidden;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/7 - 1px),#2c3d33 calc(100%/7 - 1px) calc(100%/7))}
+.bag::before{content:"";position:absolute;left:50%;top:-3px;width:70px;height:10px;translate:-50% 0;background:#cbd5cc;border-radius:0 0 8px 8px}
+.fill{position:absolute;inset:0 auto 0 0;width:0;background:linear-gradient(180deg,#e9c46a,#c9961a);transition:width .4s ease}
+.fill.over{background:linear-gradient(180deg,#f08a6c,#c8371e)}
+.ticks{display:flex;justify-content:space-between;font-size:13px;color:#9fb0a3;font-variant-numeric:tabular-nums}
+.budget{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:14px;color:#cfd8cf;flex-wrap:wrap}
+.budget input{width:72px;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid #4a6152;background:#16241c;color:#fff}
+.reset{margin-left:auto;background:none;border:1px solid #4a6152;color:#cfd8cf;border-radius:8px;padding:6px 10px;min-height:36px}
+@media(max-width:700px){.hero .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>大阪・鳥羽・名古屋<br>購物卡</h1>
+      <p>12/19–21。每張卡按「給店員看」會放大日文，直接拿手機給店員。買到後勾選，上方會幫你加總重量（台灣虎航：手提＋隨身合計 10 kg）。</p>
+    </div>
+    <div class="meter" aria-live="polite">
+      <div class="mtop"><div class="big"><span id="tot">0.00</span> <small>/ <span id="bud2">7.0</span> kg</small></div><div id="left" style="color:#cfd8cf"></div></div>
+      <div class="bag"><div class="fill" id="fill"></div></div>
+      <div class="ticks"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+      <div class="budget"><label for="bud">伴手禮額度（10 kg − 登機箱 3 kg）</label><input id="bud" type="number" step="0.1" min="0" value="7"> kg<button class="reset" id="reset">清除勾選</button></div>
+    </div>
+  </div>
+</header>
+
+<style>
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px)}
+.nav a{flex:none;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px;background:var(--card)}
+.nav a b{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+</style>
+<nav class="nav"><div class="wrap">
+  <a href="#osaka"><b style="background:var(--osaka)"></b>大阪</a>
+  <a href="#toba"><b style="background:var(--toba)"></b>鳥羽</a>
+  <a href="#nagoya"><b style="background:var(--nagoya)"></b>名古屋</a>
+  <a href="#airport"><b style="background:var(--kombu)"></b>中部機場 T2</a>
+  <a href="#phrases"><b style="background:var(--mut)"></b>常用句子</a>
+  <a href="#rules"><b style="background:var(--warn)"></b>帶回規定</a>
+</div></nav>
+
+<style>
+.city h2{font-size:clamp(24px,3.6vw,34px);line-height:1.1;margin:0 0 4px;display:flex;align-items:center;gap:10px}
+.city h2 i{width:14px;height:28px;border-radius:4px;display:inline-block}
+.city .lead{color:var(--mut);margin:0 0 18px;max-width:62em}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+.tag{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--c)}
+.tag::after{content:"";position:absolute;top:12px;right:14px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
+.tag.done{opacity:.72}.tag.done .nm{text-decoration:line-through;text-decoration-thickness:2px}
+.pic{height:96px;border-radius:12px;background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;place-items:center}
+.pic svg{height:84px;width:auto}
+.nm{font-size:22px;font-weight:700;line-height:1.25;margin:0;padding-right:22px}
+.sub{font-size:14px;color:var(--mut);margin:-4px 0 0}
+.meta{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px;margin:0}
+.meta dt{color:var(--mut)}.meta dd{margin:0}
+.note{font-size:15px;margin:0}
+.warn{font-size:14px;margin:0;padding:8px 10px;border-radius:8px;background:color-mix(in srgb,#f59e0b 14%,var(--card));color:var(--warn)}
+.row{display:flex;align-items:center;gap:8px;margin-top:auto;flex-wrap:wrap}
+.show{flex:1 1 140px;min-height:46px;border:0;border-radius:10px;background:var(--c);color:#fff;font-weight:700;font-size:16px}
+.qty{display:flex;align-items:center;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.qty button{width:44px;height:44px;border:0;background:none;color:var(--ink);font-size:20px}
+.qty span{width:30px;text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.wt{font-size:13px;color:var(--mut);white-space:nowrap}
+.img{display:flex;align-items:center;justify-content:center;min-height:44px;border:1px dashed var(--c);border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px}
+</style>
+<main id="main"></main>
+
+<style>
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.box h3{margin:0 0 6px;font-size:18px}.box p,.box li{font-size:15px}.box ul{margin:0;padding-left:20px}
+.ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.ph button{text-align:left;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;color:var(--ink);min-height:44px}
+.ph .j{display:block;font-size:18px;font-weight:700}.ph .z{display:block;font-size:14px;color:var(--mut)}
+.src{font-size:13px;color:var(--mut)}.src a{color:inherit}
+</style>
+<section class="band city" id="airport"><div class="wrap">
+  <h2><i style="background:var(--kombu)"></i>中部機場 第2航廈（虎航 21:35）</h2>
+  <p class="lead">機場只當補救點，主力請在市區買齊。</p>
+  <div class="two">
+    <div class="box"><h3>安檢後：T2 免稅店</h3><p>營業到最晚 21:30（配合航班），品項比 T1 少。從 T2 出發不能去 T1 的免稅店。想要指定商品可用官方「免稅品預約」，出發日前 14 天到前 1 天 15:00 前預訂。</p></div>
+    <div class="box"><h3>安檢前：T1 3F セントレア銘品館</h3><p>6:30–21:00，名古屋伴手禮齊全。T1 和 T2 是不同棟，記得預留走路時間。</p></div>
+    <div class="box"><h3>登機口會秤重</h3><p>手提行李 54×38×23 cm 以內，加 1 件隨身物品（免稅品也算），2 件合計 10 kg。超過要在登機口付費，每件 NT$2,000。機場買的東西一樣算進總重。</p></div>
+  </div>
+</div></section>
+
+<section class="band city" id="phrases"><div class="wrap">
+  <h2><i style="background:var(--mut)"></i>常用句子（點一下放大）</h2>
+  <p class="lead">問推薦、問成分、問包裝都在這裡。</p>
+  <div class="ph" id="ph"></div>
+</div></section>
+
+<section class="band city" id="rules"><div class="wrap">
+  <h2><i style="background:var(--warn)"></i>帶回台灣前要注意</h2>
+  <div class="two">
+    <div class="box"><h3>液體 100 ml 規則</h3><ul><li>國際線手提：每個容器 100 ml（100 g）以下，全部放進 1 個 1 公升夾鏈袋。</li><li>味噌、醬汁、調味液、酒粕漬等「膏狀・半固體」也算液體。</li><li>炊飯素、麵類禮盒附的湯包要先看重量。</li></ul></div>
+    <div class="box"><h3>肉類製品不能帶入台灣</h3><ul><li>手羽先口味零食、含豬／雞／牛肉或肉萃取物（エキス）的商品都要先看成分表。</li><li>成分表關鍵字：豚肉、鶏肉、牛肉、ポークエキス、チキンエキス。</li><li>部分ちりめん山椒的調味料也含豬肉成分，買前看一下。</li></ul></div>
+  </div>
+  <p class="src" style="margin-top:18px">資料來源：<a href="https://san-tatsu.jp/pressrelease/493444/">茅乃舎 地域限定品新聞稿</a>・<a href="https://www.centrair.jp/shop-dine/shop/duty-free-t2.html">セントレア T2 免税店</a>・<a href="https://www.centrair.jp/shop-dine/shop/index.html">セントレア ショップ一覧</a>・<a href="https://www.ana.co.jp/ja/us/travel-information/baggage-information/carrying-on-liquids/">ANA 液体の機内持ち込み</a>・<a href="https://www.mapple.net/article/31782/">鳥羽1番街</a>・<a href="https://www.tv-tokyo.co.jp/plus/external-pr/entry/118630.html">ゆかり黄金缶</a>。重量為估計值，以實物為準。</p>
+</div></section>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:#fff;color:#111;display:none;flex-direction:column;overflow-y:auto;padding:max(20px,env(safe-area-inset-top)) max(5vw,18px) 28px}
+.ov.on{display:flex}
+.ov .x{align-self:flex-end;border:1px solid #ccc;background:#fff;border-radius:10px;min-height:44px;padding:0 16px;font-size:16px;color:#111}
+.ov .pk{margin:18px auto 0;max-width:900px;width:100%;text-align:center}
+.ov .greet{font-size:clamp(18px,3vw,24px);color:#444}
+.ov .on1{font-size:clamp(30px,8vw,64px);font-weight:900;line-height:1.2;margin:14px 0;text-wrap:balance}
+.ov .on2{font-size:clamp(18px,4vw,28px);color:#333}
+.ov .q{margin:22px auto 0;font-size:clamp(22px,5.5vw,40px);font-weight:700;line-height:1.35;border:3px solid var(--oc,#23372d);border-radius:16px;padding:16px}
+.ov .zh{margin-top:16px;font-size:15px;color:#666}
+.ov .svg{height:120px;margin-top:6px}.ov .svg svg{height:120px;width:auto}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-label="給店員看">
+  <button class="x" id="ovx">✕ 關閉</button>
+  <div class="pk" id="ovb"></div>
+</div>
+
+<script>
+{
+const C={osaka:'var(--osaka)',toba:'var(--toba)',nagoya:'var(--nagoya)'};
+const HEX={osaka:'#c8371e',toba:'#1d6f8f',nagoya:'#b98912'};
+const ICON={
+dashi:`<svg viewBox="0 0 140 100"><rect x="18" y="20" width="44" height="62" rx="6" fill="#efe3c4" stroke="#b89b5e" stroke-width="2"/><rect x="18" y="20" width="44" height="12" fill="#c9a861"/><path d="M28 50h24M28 60h24M28 70h16" stroke="#b89b5e" stroke-width="3" stroke-linecap="round"/><rect x="72" y="14" width="50" height="70" rx="6" fill="#2b2b2b"/><rect x="80" y="24" width="34" height="50" rx="3" fill="#f6f1e2"/><text x="97" y="56" font-size="18" text-anchor="middle" fill="#2b2b2b" font-family="serif">だし</text></svg>`,
+kombu:`<svg viewBox="0 0 140 100"><path d="M14 70c18-26 32 10 52-16s32 6 60-22" stroke="#24352b" stroke-width="16" fill="none" stroke-linecap="round"/><path d="M14 70c18-26 32 10 52-16s32 6 60-22" stroke="#4d6b57" stroke-width="3" fill="none" stroke-linecap="round" transform="translate(0 -5)"/><g fill="#fff" opacity=".85"><circle cx="40" cy="62" r="2"/><circle cx="70" cy="50" r="2"/><circle cx="96" cy="40" r="2"/><circle cx="58" cy="60" r="1.5"/><circle cx="110" cy="34" r="1.5"/></g></svg>`,
+chirimen:`<svg viewBox="0 0 140 100"><ellipse cx="70" cy="64" rx="54" ry="20" fill="#e9e2d2"/><g fill="#d8c9a8" stroke="#a48f63" stroke-width="1.2"><path d="M34 60q10-6 20 0q-10 6-20 0z"/><path d="M60 52q10-6 20 0q-10 6-20 0z"/><path d="M84 62q10-6 20 0q-10 6-20 0z"/><path d="M50 72q10-6 20 0q-10 6-20 0z"/><path d="M76 74q10-6 20 0q-10 6-20 0z"/></g><g fill="#3f6b2e"><circle cx="56" cy="60" r="3"/><circle cx="82" cy="56" r="3"/><circle cx="70" cy="68" r="3"/><circle cx="98" cy="70" r="3"/></g></svg>`,
+noodle:`<svg viewBox="0 0 140 100"><g stroke="#e8d9b0" stroke-width="7" stroke-linecap="round"><path d="M22 30h96"/><path d="M22 42h96"/><path d="M22 54h96"/><path d="M22 66h96"/></g><g stroke="#cdb987" stroke-width="1.5"><path d="M22 33h96M22 45h96M22 57h96M22 69h96"/></g><rect x="56" y="22" width="18" height="54" rx="3" fill="#b98912"/><text x="65" y="56" font-size="12" text-anchor="middle" fill="#fff" font-family="serif" writing-mode="tb">麺</text></svg>`,
+senbei:`<svg viewBox="0 0 140 100"><ellipse cx="70" cy="56" rx="46" ry="30" fill="#e9b97a"/><ellipse cx="70" cy="52" rx="46" ry="30" fill="#f3d1a0"/><path d="M52 58c6-18 30-22 40-6c-8-4-16-2-20 6c-6-6-14-4-20 0z" fill="#e0703f"/><g fill="#d89a55"><circle cx="40" cy="46" r="2"/><circle cx="98" cy="44" r="2"/><circle cx="86" cy="66" r="2"/><circle cx="54" cy="68" r="2"/></g></svg>`,
+pot:`<svg viewBox="0 0 140 100"><ellipse cx="70" cy="40" rx="48" ry="12" fill="#6b3a24"/><path d="M22 40q0 42 48 42t48-42" fill="#8a4a2c"/><ellipse cx="70" cy="40" rx="40" ry="8" fill="#9b4f22"/><path d="M44 40q12-8 26 0t26 0" stroke="#e8d9b0" stroke-width="4" fill="none"/><ellipse cx="74" cy="38" rx="7" ry="4" fill="#ffd257"/><rect x="62" y="16" width="16" height="10" rx="4" fill="#6b3a24"/></svg>`,
+aosa:`<svg viewBox="0 0 140 100"><path d="M36 18h68l6 66H30z" fill="#e9f1e3" stroke="#9cb98c" stroke-width="2"/><rect x="36" y="18" width="68" height="10" fill="#9cb98c"/><g fill="#3e8a3a"><path d="M50 50l8-4 4 6-8 4z"/><path d="M70 44l10 2-2 8-10-2z"/><path d="M84 58l6 6-6 6-6-6z"/><path d="M54 66l10-2 2 8-10 2z"/><path d="M68 60l6-2 2 6-6 2z"/></g><g fill="#69b35d"><circle cx="62" cy="56" r="3"/><circle cx="78" cy="70" r="3"/><circle cx="90" cy="46" r="2.5"/></g></svg>`,
+hijiki:`<svg viewBox="0 0 140 100"><ellipse cx="70" cy="66" rx="52" ry="18" fill="#e7e1d6"/><g stroke="#1e1e1e" stroke-width="3.5" stroke-linecap="round"><path d="M40 62l12-4"/><path d="M58 70l14-3"/><path d="M76 60l12 3"/><path d="M92 70l10-5"/><path d="M50 74l8 2"/><path d="M66 56l6 4"/><path d="M84 74l12 0"/></g></svg>`,
+nori:`<svg viewBox="0 0 140 100"><rect x="30" y="20" width="76" height="60" rx="3" fill="#1f2b22" transform="rotate(-6 68 50)"/><rect x="38" y="24" width="76" height="60" rx="3" fill="#24372a"/><g stroke="#3b5a43" stroke-width="1"><path d="M46 34h60M46 46h60M46 58h60M46 70h60"/></g></svg>`,
+rice:`<svg viewBox="0 0 140 100"><path d="M24 46h92q-4 36-46 36t-46-36z" fill="#2f2f2f"/><ellipse cx="70" cy="46" rx="46" ry="10" fill="#f8f6ef"/><path d="M34 44q36-18 72 0" fill="#f8f6ef"/><g fill="#1e1e1e"><rect x="54" y="38" width="8" height="2.5" rx="1" transform="rotate(20 58 39)"/><rect x="72" y="34" width="8" height="2.5" rx="1"/><rect x="82" y="40" width="8" height="2.5" rx="1" transform="rotate(-25 86 41)"/></g><g fill="#5d8a3a"><circle cx="64" cy="36" r="2.5"/><circle cx="90" cy="38" r="2.5"/></g></svg>`,
+shell:`<svg viewBox="0 0 140 100"><path d="M70 84L26 44q6-28 44-30q38 2 44 30z" fill="#e6b766"/><path d="M70 84L26 44q6-28 44-30q38 2 44 30z" fill="none" stroke="#c48f3c" stroke-width="2"/><g stroke="#c48f3c" stroke-width="2"><path d="M70 84L40 26M70 84L56 18M70 84V16M70 84l14-66M70 84l30-58"/></g><ellipse cx="70" cy="84" rx="9" ry="5" fill="#c48f3c"/><circle cx="100" cy="76" r="7" fill="#f6f0e6" stroke="#ddd" /></svg>`
+};
+const items=[
+{id:'kayanoya',r:'osaka',ic:'dashi',jp:'茅乃舎 大阪限定「心ばかり」',sub:'茅乃舎だし・野菜だし・煮干しだし（各8g×5袋）',price:'¥1,566',where:'グランフロント大阪店・大丸心斎橋店・高島屋大阪店',note:'煮干しだし是關西人氣口味。2025/12/17 推出時只有這 3 家店賣，今年請以店頭為準。',warn:'別拿成含雞高湯（鶏だし）的款式：確認盒內是「煮干しだし」。',ask:'大阪限定の「心ばかり」（煮干しだし入り）はありますか？',askz:'請問有大阪限定的「心ばかり」（含小魚乾高湯）嗎？',wt:.25},
+{id:'kanso',r:'osaka',ic:'kombu',jp:'神宗「塩昆布」',sub:'北海道・道南産の天然真昆布',where:'淀屋橋本店・大阪市内の百貨店',note:'1781 年創業的昆布老店。自用可問「自宅用」：用真昆布＋利尻昆布混合，比禮盒實惠。自用款「ご自宅用塩昆布山椒入り」一包 210 g。',ask:'自宅用の塩昆布はありますか？',askz:'請問有自用包裝的鹽昆布嗎？',wt:.21},
+{id:'ogura',r:'osaka',ic:'chirimen',jp:'小倉屋山本「ちりめん山椒」',sub:'関西限定・40g・常温保存',price:'¥918',where:'小倉屋山本 各店・大阪の百貨店',note:'用和歌山縣產山椒，昆布高湯炊煮。選「常溫保存」款（有些ちりめん山椒要冷藏）。同店的「えびすめ」是鹽吹昆布的元祖，可順便看看。',ask:'常温で持ち帰れるちりめん山椒はどれですか？',askz:'可以常溫帶回去的山椒小魚是哪一款？',wt:.07},
+{id:'aosa',r:'toba',ic:'aosa',jp:'伊勢志摩産「あおさ」（乾燥）',sub:'味噌汁・お吸い物に',where:'鳥羽1番街（2F ミネルヴァ食品館 等）・鳥羽マルシェ',note:'三重縣的あおさ產量全國第一。乾燥款直接放進味噌湯，很輕。',ask:'伊勢志摩産の乾燥あおさはどこですか？',askz:'伊勢志摩產的乾燥石蓴在哪裡？',wt:.04},
+{id:'hijiki',r:'toba',ic:'hijiki',jp:'伊勢志摩産「芽ひじき」',sub:'乾燥・煮物や炊き込みご飯に',where:'鳥羽1番街・鳥羽マルシェ',note:'芽ひじき（米ひじき）是葉的部分，口感軟。',ask:'伊勢志摩産の芽ひじきはありますか？',askz:'請問有伊勢志摩產的芽羊栖菜嗎？',wt:.05},
+{id:'nori',r:'toba',ic:'nori',jp:'鳥羽「焼海苔」（答志・桃取・菅島）',sub:'鳥羽の離島産',where:'鳥羽1番街・鳥羽マルシェ',note:'答志、桃取、菅島是伊勢志摩海苔的三大產地。可問有沒有「新海苔」。海苔怕壓，平放在行李最上層。',ask:'答志島産の焼海苔、新海苔はありますか？',askz:'請問有答志島產的烤海苔或新海苔嗎？',wt:.05},
+{id:'ousho',r:'toba',ic:'kombu',jp:'王将の昆布',sub:'伊勢志摩みやげセンター王将',where:'王将 鳥羽本店',note:'伊勢志摩的大型伴手禮店，有自家國產昆布。鳥羽本店不在車站旁，出發前先查好路線。',ask:'王将の昆布で一番人気はどれですか？',askz:'王將的昆布哪一款最受歡迎？',wt:.1},
+{id:'gohan',r:'toba',ic:'rice',jp:'ひじきご飯の素（乾燥・混ぜ込みタイプ）',sub:'例：志摩ひじきご飯（かつお・しそ・ちりめん）',where:'鳥羽1番街・鳥羽マルシェ',note:'選乾燥的「混ぜ込み（拌飯）」型最安全。附調味液的炊き込みご飯の素（例如浦村牡蠣「牡蠣の旨炊」）每包要 100 g 以下，並放進 1 公升夾鏈袋。',warn:'附液體調味包的款式要先看重量。',ask:'液体の入っていない、乾燥タイプのご飯の素はありますか？',askz:'請問有不含液體的乾燥型拌飯素嗎？',wt:.06},
+{id:'shell',r:'toba',ic:'shell',jp:'ブランカ「シェル・レーヌ」',sub:'あこや貝の形のマドレーヌ',where:'鳥羽1番街',note:'珍珠貝形瑪德蓮，G7 伊勢志摩峰會曾提供。自用可問 5 個入的袋裝。',ask:'シェル・レーヌの自宅用（袋入り）はありますか？',askz:'請問有自用袋裝的珍珠貝瑪德蓮嗎？',wt:.2},
+{id:'ebisen',r:'toba',ic:'senbei',jp:'伊勢海老えびせんべい',sub:'例：「伊勢の国 海老めでたし」14枚入',price:'¥700',where:'ドライブイン鳥羽 ほか鳥羽のお土産店',note:'用三重縣產伊勢龍蝦做的蝦餅。體積大、易碎，放行李最上層。',ask:'伊勢海老のえびせんべいで人気なのはどれですか？',askz:'伊勢龍蝦蝦餅哪一款最受歡迎？',wt:.2},
+{id:'kishimen',r:'nagoya',ic:'noodle',jp:'名古屋「きしめん」（乾麺）',sub:'例：吉田麺業（小麦粉と塩水だけ）',where:'JR名古屋駅の土産店・ジェイアール名古屋タカシマヤ B1',note:'很多禮盒附「液體濃縮湯汁（つゆ）」，超過 100 ml 帶不上飛機。選只有麵、或附粉末湯包的款式。',warn:'避開附液體つゆ的禮盒。',ask:'液体のつゆが入っていない、乾麺だけ（または粉末スープ付き）のきしめんはありますか？',askz:'請問有不附液體湯汁、只有乾麵（或附粉末湯包）的棊子麵嗎？',wt:.3},
+{id:'yukari',r:'nagoya',ic:'senbei',jp:'坂角総本舖「ゆかり 黄金缶」',sub:'名古屋限定パッケージ・10枚入',price:'¥918',where:'ジェイアール名古屋タカシマヤ B1・名古屋駅の土産店',note:'1 片約七成是蝦肉。黃金罐是名古屋地區限定包裝；新幹線下行月台 6 號車附近也有自動販賣機。',ask:'「ゆかり」の黄金缶、10枚入りをください。',askz:'請給我 10 片裝的「ゆかり」黃金罐。',wt:.2},
+{id:'misoni',r:'nagoya',ic:'pot',jp:'山本屋本店「味噌煮込うどん」（お土産用）',sub:'半生めん・味噌・かつおパック入り',where:'山本屋本店 エスカ店（名古屋駅 太閤通口の地下街）',note:'「山本屋本店」和「山本屋総本家」是兩家不同的店，別買錯。',warn:'味噌包是膏狀，每包要 100 g 以下並放進 1 公升夾鏈袋，買前先問。',ask:'飛行機に持ち込みたいです。味噌の小袋は1つ何グラムですか？',askz:'我要帶上飛機，請問味噌小包一包幾公克？',wt:.5}
+];
+const IMQ={kayanoya:'茅乃舎 大阪限定 心ばかり 煮干しだし',kanso:'神宗 ご自宅用塩昆布山椒入り',ogura:'小倉屋山本 ちりめん山椒 40g',aosa:'伊勢志摩産 あおさ 乾燥',hijiki:'伊勢志摩産 芽ひじき',nori:'答志島 焼海苔',ousho:'王将 昆布 伊勢志摩みやげセンター',gohan:'志摩ブランド ひじきご飯の素 カネウフーズ',shell:'ブランカ シェル・レーヌ',ebisen:'伊勢の国 海老めでたし',kishimen:'吉田麺業 きしめん 乾麺',yukari:'坂角 ゆかり 黄金缶',misoni:'山本屋本店 味噌煮込うどん お土産'};
+const CITY={osaka:['大阪','茅乃舎限定款＋老舗昆布店，多在梅田、心齋橋的百貨公司地下樓層。'],toba:['鳥羽','近鐵鳥羽站直通的「鳥羽1番街」（9:30–17:30，依季節調整）和走路 2 分鐘的「鳥羽マルシェ」（10:00–18:00）可以一次買齊。'],nagoya:['名古屋','名古屋站一帶就能買齊。重的麵類放最後一天買。']};
+const PH=[
+['おすすめはどれですか？','您推薦哪一個？'],
+['一番人気はどれですか？','最受歡迎的是哪一個？'],
+['自宅用です。簡易包装でお願いします。','自己要用的，簡單包裝就好。'],
+['袋は大丈夫です。','不用袋子，謝謝。'],
+['飛行機に持ち込みます。液体やペーストは入っていますか？','要帶上飛機，裡面有液體或膏狀的東西嗎？'],
+['肉（豚・鶏・牛）やエキスは入っていますか？','有含豬、雞、牛肉或肉萃取物嗎？（台灣禁止）'],
+['賞味期限はいつまでですか？','賞味期限到什麼時候？'],
+['常温で大丈夫ですか？','可以常溫保存嗎？'],
+['これはどこにありますか？','這個在哪裡？']
+];
+let st={};try{st=JSON.parse(localStorage.getItem('trip-cards')||'{}')}catch(e){}
+let bud=7;try{bud=parseFloat(localStorage.getItem('trip-bud'))||7}catch(e){}
+const save=()=>{try{localStorage.setItem('trip-cards',JSON.stringify(st));localStorage.setItem('trip-bud',bud)}catch(e){}};
+const card=it=>{const q=st[it.id]||0;return `<article class="tag${q?' done':''}" style="--c:${C[it.r]}" id="t-${it.id}">
+<div class="pic">${ICON[it.ic]}</div>
+<h3 class="nm jp">${it.jp}</h3><p class="sub jp">${it.sub}</p>
+<dl class="meta"><dt>店</dt><dd class="jp">${it.where}</dd>${it.price?`<dt>價格</dt><dd>${it.price}（含稅）</dd>`:''}</dl>
+<p class="note">${it.note}</p>${it.warn?`<p class="warn">⚠ ${it.warn}</p>`:''}
+<div class="row"><button class="show" data-s="${it.id}">給店員看</button>
+<div class="qty" aria-label="已買數量"><button data-m="${it.id}" aria-label="減少">−</button><span>${q}</span><button data-p="${it.id}" aria-label="增加">＋</button></div>
+<span class="wt">約 ${Math.round(it.wt*1000)} g／個</span></div>
+<a class="img" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(IMQ[it.id])}" target="_blank" rel="noopener">📷 看包裝圖片（Google 圖片）</a></article>`};
+const render=()=>{document.getElementById('main').innerHTML=Object.keys(CITY).map(r=>`<section class="band city" id="${r}"><div class="wrap"><h2><i style="background:${C[r]}"></i>${CITY[r][0]}</h2><p class="lead">${CITY[r][1]}</p><div class="grid">${items.filter(i=>i.r===r).map(card).join('')}</div></div></section>`).join('');tally()};
+const tally=()=>{const t=items.reduce((s,i)=>s+(st[i.id]||0)*i.wt,0);document.getElementById('tot').textContent=t.toFixed(2);document.getElementById('bud2').textContent=bud.toFixed(1);const f=document.getElementById('fill');f.style.width=Math.min(100,t/bud*100)+'%';f.classList.toggle('over',t>bud);const l=bud-t;document.getElementById('left').textContent=l>=0?`還剩 ${l.toFixed(2)} kg`:`超過 ${(-l).toFixed(2)} kg`};
+const ov=document.getElementById('ov'),ovb=document.getElementById('ovb');
+const open=it=>{ovb.style.setProperty('--oc',HEX[it.r]);ovb.innerHTML=`<div class="greet jp">すみません、この商品を探しています。</div><div class="svg">${ICON[it.ic]}</div><div class="on1 jp">${it.jp}</div><div class="on2 jp">${it.sub}</div><div class="q jp">${it.ask}</div><div class="zh">${it.askz}</div>`;ov.classList.add('on');document.getElementById('ovx').focus()};
+const openP=p=>{ovb.style.setProperty('--oc','#23372d');ovb.innerHTML=`<div class="greet jp">すみません。</div><div class="q jp">${p[0]}</div><div class="zh">${p[1]}</div>`;ov.classList.add('on');document.getElementById('ovx').focus()};
+const close=()=>ov.classList.remove('on');
+document.getElementById('ovx').addEventListener('click',close);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+document.getElementById('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.s||b.dataset.m||b.dataset.p;const it=items.find(i=>i.id===id);if(!it)return;if(b.dataset.s)return open(it);st[id]=Math.max(0,(st[id]||0)+(b.dataset.p?1:-1));save();const el=document.getElementById('t-'+id);el.outerHTML=card(it);tally()});
+document.getElementById('ph').innerHTML=PH.map((p,i)=>`<button data-i="${i}"><span class="j jp">${p[0]}</span><span class="z">${p[1]}</span></button>`).join('');
+document.getElementById('ph').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openP(PH[b.dataset.i])});
+const bi=document.getElementById('bud');bi.value=bud;bi.addEventListener('input',()=>{const v=parseFloat(bi.value);if(v>0){bud=v;save();tally()}});
+document.getElementById('reset').addEventListener('click',()=>{st={};save();render()});
+render();
+}
+</script>
+</body>
+</html>
