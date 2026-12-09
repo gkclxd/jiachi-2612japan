@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
 <title>大阪・鳥羽・名古屋 購物卡</title>
 <meta name="claude:search" content="A phone-friendly set of shopping cards for a trip through Osaka, Toba and Nagoya, grouped by city. Each card shows a drawn picture, the Japanese product name, the shop, and a big show-the-clerk mode with ready Japanese questions. A luggage weight meter totals the items checked off against a carry-on allowance.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -13,8 +14,8 @@
    PICTURE: carry-on meter filling toward 7 kg; drawn product on every tag.
    COLOUR/TYPE: kombu green field, per-city accents (Osaka brick, Toba sea, Nagoya gold); Zen Kaku Gothic for Japanese, Noto Sans TC for Chinese.
    LAYOUT: meter on top, city links, tag grid; full-screen clerk view on tap. */
-:root{color-scheme:light dark;--bg:light-dark(#f2f0ea,#111412);--card:light-dark(#fff,#1b201c);--ink:light-dark(#1c1b18,#ecebe5);--mut:light-dark(#5f5c55,#a6a49c);--line:light-dark(#dedad0,#2e3530);--kombu:light-dark(#23372d,#1a2a22);--osaka:#c8371e;--toba:#1d6f8f;--nagoya:#b98912;--warn:light-dark(#9a3412,#fdba74)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:light-dark(#f2f0ea,#111412);--card:light-dark(#fff,#1b201c);--ink:light-dark(#1c1b18,#ecebe5);--mut:light-dark(#5f5c55,#a6a49c);--line:light-dark(#dedad0,#2e3530);--kombu:light-dark(#23372d,#1a2a22);--osaka:#c8371e;--toba:#1d6f8f;--nagoya:#b98912;--warn:light-dark(#9a3412,#fdba74)}
+:root,:root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;overflow-x:clip}
 .jp{font-family:"Zen Kaku Gothic New","Hiragino Sans","Yu Gothic",sans-serif}
