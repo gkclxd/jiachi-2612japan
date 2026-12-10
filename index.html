@@ -80,10 +80,20 @@ button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible,a:fo
 .city h2{font-size:clamp(24px,3.6vw,34px);line-height:1.1;margin:0 0 4px;display:flex;align-items:center;gap:10px}
 .city h2 i{width:14px;height:28px;border-radius:4px;display:inline-block}
 .city .lead{color:var(--mut);margin:0 0 18px;max-width:62em}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
-.tag{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:10px;border-top:6px solid var(--c)}
-.tag::after{content:"";position:absolute;top:12px;right:14px;width:14px;height:14px;border-radius:50%;border:2px solid var(--line);background:var(--bg)}
-.tag.done{opacity:.72}.tag.done .nm{text-decoration:line-through;text-decoration-thickness:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;align-items:start}
+.tag{background:var(--card);border:1px solid var(--line);border-radius:14px;border-left:6px solid var(--c);overflow:hidden}
+.tag summary{list-style:none;display:flex;align-items:center;gap:12px;padding:10px 12px;min-height:64px;cursor:pointer}
+.tag summary::-webkit-details-marker{display:none}
+.tag summary::after{content:"";flex:none;width:10px;height:10px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);rotate:45deg;margin:0 6px 4px 0;transition:rotate .2s}
+.tag[open] summary::after{rotate:225deg;margin:4px 6px 0 0}
+.th{flex:none;width:52px;height:40px;border-radius:8px;background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;place-items:center}.th svg{height:34px;width:auto}
+.st{flex:1;min-width:0}
+.st .nm{font-size:17px;padding:0}.st .ws{display:block;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bdg{flex:none;font-size:13px;font-weight:700;border-radius:999px;padding:3px 9px;background:color-mix(in srgb,var(--c) 14%,var(--card));color:var(--ink);white-space:nowrap}
+.bdg.ok{background:#2f7d4f;color:#fff}
+.bd{display:flex;flex-direction:column;gap:10px;padding:2px 14px 14px}
+.tag.done summary .nm{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mut)}
+.tools{display:flex;gap:8px;margin:-6px 0 14px;flex-wrap:wrap}.tools button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}
 .pic{height:96px;border-radius:12px;background:color-mix(in srgb,var(--c) 10%,var(--card));display:grid;place-items:center}
 .pic svg{height:84px;width:auto}
 .nm{font-size:22px;font-weight:700;line-height:1.25;margin:0;padding-right:22px}
@@ -181,11 +191,14 @@ const items=[
 {id:'gohan',r:'toba',ic:'rice',jp:'ひじきご飯の素（乾燥・混ぜ込みタイプ）',sub:'例：志摩ひじきご飯（かつお・しそ・ちりめん）',where:'鳥羽1番街・鳥羽マルシェ',note:'選乾燥的「混ぜ込み（拌飯）」型最安全。附調味液的炊き込みご飯の素（例如浦村牡蠣「牡蠣の旨炊」）每包要 100 g 以下，並放進 1 公升夾鏈袋。',warn:'附液體調味包的款式要先看重量。',ask:'液体の入っていない、乾燥タイプのご飯の素はありますか？',askz:'請問有不含液體的乾燥型拌飯素嗎？',wt:.06},
 {id:'shell',r:'toba',ic:'shell',jp:'ブランカ「シェル・レーヌ」',sub:'あこや貝の形のマドレーヌ',where:'鳥羽1番街',note:'珍珠貝形瑪德蓮，G7 伊勢志摩峰會曾提供。自用可問 5 個入的袋裝。',ask:'シェル・レーヌの自宅用（袋入り）はありますか？',askz:'請問有自用袋裝的珍珠貝瑪德蓮嗎？',wt:.2},
 {id:'ebisen',r:'toba',ic:'senbei',jp:'伊勢海老えびせんべい',sub:'例：「伊勢の国 海老めでたし」14枚入',price:'¥700',where:'ドライブイン鳥羽 ほか鳥羽のお土産店',note:'用三重縣產伊勢龍蝦做的蝦餅。體積大、易碎，放行李最上層。',ask:'伊勢海老のえびせんべいで人気なのはどれですか？',askz:'伊勢龍蝦蝦餅哪一款最受歡迎？',wt:.2},
-{id:'kishimen',r:'nagoya',ic:'noodle',jp:'名古屋「きしめん」（乾麺）',sub:'例：吉田麺業（小麦粉と塩水だけ）',where:'JR名古屋駅の土産店・ジェイアール名古屋タカシマヤ B1',note:'很多禮盒附「液體濃縮湯汁（つゆ）」，超過 100 ml 帶不上飛機。選只有麵、或附粉末湯包的款式。',warn:'避開附液體つゆ的禮盒。',ask:'液体のつゆが入っていない、乾麺だけ（または粉末スープ付き）のきしめんはありますか？',askz:'請問有不附液體湯汁、只有乾麵（或附粉末湯包）的棊子麵嗎？',wt:.3},
+{id:'furikake',r:'toba',ic:'kombu',jp:'鰹昆布ふりかけ',sub:'乾燥ふりかけ',where:'鳥羽1番街',note:'乾燥、很輕，拌飯或做飯糰都好用。',warn:'看成分表：避開含チキンエキス、ポークエキス的款式。',ask:'鰹昆布のふりかけはどこですか？肉のエキスが入っていないものがいいです。',askz:'鰹魚昆布香鬆在哪裡？我想要不含肉萃取物的。',wt:.05},
+{id:'iseudon',r:'toba',ic:'noodle',jp:'伊勢うどん（常温・たれ付き）',sub:'例：山口製麺 常温伊勢うどん 3食入り',where:'鳥羽1番街',note:'煮熟的常溫麵，可放約 2 個月，但很重。建議買 2～3 份裝的小盒。',warn:'每份附一小包液體醬汁，要放進 1 公升夾鏈袋。',ask:'常温の伊勢うどんで、2〜3食入りの小さいものはありますか？',askz:'請問有 2～3 人份的常溫伊勢烏龍麵小盒嗎？',wt:.8},
+{id:'kishimen',r:'nagoya',ic:'noodle',jp:'宮きしめん（乾麺）',sub:'熱田神宮の「宮」の名を持つきしめん',where:'宮きしめん 神宮店（熱田神宮境内）・名古屋駅の土産店（取扱いは店舗により異なる）',note:'選乾麵。半生麵的「赤白きしめん食べくらべ」附兩種液體湯汁，要放夾鏈袋，不建議。',warn:'避開附液體つゆ的半生麵禮盒。',ask:'宮きしめんの乾麺はありますか？液体のつゆが入っていないものをください。',askz:'請問有宮きしめん的乾麵嗎？要不附液體湯汁的。',wt:.25},
+{id:'sugakiya',r:'nagoya',ic:'pot',jp:'寿がきや「みそ煮込うどん」（袋麺・5食パック）',sub:'即席・粉末スープ',where:'名古屋のスーパー・名古屋駅の土産店',note:'比山本屋本店輕、便宜，湯包是粉末，不用擔心液體規定。',warn:'只買袋裝！杯麵版有調味雞肉配料，不能帶回台灣。袋裝也先看成分表有沒有肉類エキス。',ask:'カップではなく、袋麺のみそ煮込うどんはどこですか？',askz:'請問袋裝（不是杯麵）的味噌煮込烏龍麵在哪裡？',wt:.5},
 {id:'yukari',r:'nagoya',ic:'senbei',jp:'坂角総本舖「ゆかり 黄金缶」',sub:'名古屋限定パッケージ・10枚入',price:'¥918',where:'ジェイアール名古屋タカシマヤ B1・名古屋駅の土産店',note:'1 片約七成是蝦肉。黃金罐是名古屋地區限定包裝；新幹線下行月台 6 號車附近也有自動販賣機。',ask:'「ゆかり」の黄金缶、10枚入りをください。',askz:'請給我 10 片裝的「ゆかり」黃金罐。',wt:.2},
 {id:'misoni',r:'nagoya',ic:'pot',jp:'山本屋本店「味噌煮込うどん」（お土産用）',sub:'半生めん・味噌・かつおパック入り',where:'山本屋本店 エスカ店（名古屋駅 太閤通口の地下街）',note:'「山本屋本店」和「山本屋総本家」是兩家不同的店，別買錯。',warn:'味噌包是膏狀，每包要 100 g 以下並放進 1 公升夾鏈袋，買前先問。',ask:'飛行機に持ち込みたいです。味噌の小袋は1つ何グラムですか？',askz:'我要帶上飛機，請問味噌小包一包幾公克？',wt:.5}
 ];
-const IMQ={kayanoya:'茅乃舎 大阪限定 心ばかり 煮干しだし',kanso:'神宗 ご自宅用塩昆布山椒入り',ogura:'小倉屋山本 ちりめん山椒 40g',aosa:'伊勢志摩産 あおさ 乾燥',hijiki:'伊勢志摩産 芽ひじき',nori:'答志島 焼海苔',ousho:'王将 昆布 伊勢志摩みやげセンター',gohan:'志摩ブランド ひじきご飯の素 カネウフーズ',shell:'ブランカ シェル・レーヌ',ebisen:'伊勢の国 海老めでたし',kishimen:'吉田麺業 きしめん 乾麺',yukari:'坂角 ゆかり 黄金缶',misoni:'山本屋本店 味噌煮込うどん お土産'};
+const IMQ={kayanoya:'茅乃舎 大阪限定 心ばかり 煮干しだし',kanso:'神宗 ご自宅用塩昆布山椒入り',ogura:'小倉屋山本 ちりめん山椒 40g',aosa:'伊勢志摩産 あおさ 乾燥',hijiki:'伊勢志摩産 芽ひじき',nori:'答志島 焼海苔',ousho:'王将 昆布 伊勢志摩みやげセンター',gohan:'志摩ブランド ひじきご飯の素 カネウフーズ',shell:'ブランカ シェル・レーヌ',ebisen:'伊勢の国 海老めでたし',kishimen:'宮きしめん 乾麺',sugakiya:'寿がきや みそ煮込うどん 5食パック',furikake:'鰹昆布 ふりかけ 伊勢志摩',iseudon:'常温伊勢うどん 3食入り たれ付',yukari:'坂角 ゆかり 黄金缶',misoni:'山本屋本店 味噌煮込うどん お土産'};
 const CITY={osaka:['大阪','茅乃舎限定款＋老舗昆布店，多在梅田、心齋橋的百貨公司地下樓層。'],toba:['鳥羽','近鐵鳥羽站直通的「鳥羽1番街」（9:30–17:30，依季節調整）和走路 2 分鐘的「鳥羽マルシェ」（10:00–18:00）可以一次買齊。'],nagoya:['名古屋','名古屋站一帶就能買齊。重的麵類放最後一天買。']};
 const PH=[
 ['おすすめはどれですか？','您推薦哪一個？'],
@@ -201,16 +214,18 @@ const PH=[
 let st={};try{st=JSON.parse(localStorage.getItem('trip-cards')||'{}')}catch(e){}
 let bud=7;try{bud=parseFloat(localStorage.getItem('trip-bud'))||7}catch(e){}
 const save=()=>{try{localStorage.setItem('trip-cards',JSON.stringify(st));localStorage.setItem('trip-bud',bud)}catch(e){}};
-const card=it=>{const q=st[it.id]||0;return `<article class="tag${q?' done':''}" style="--c:${C[it.r]}" id="t-${it.id}">
+const card=(it,op)=>{const q=st[it.id]||0;return `<details class="tag${q?' done':''}" style="--c:${C[it.r]}" id="t-${it.id}"${op?' open':''}>
+<summary><span class="th">${ICON[it.ic]}</span><span class="st"><span class="nm jp" style="display:block">${it.jp}</span><span class="ws jp">${it.where}</span></span><span class="bdg${q?' ok':''}">${q?'✓ ×'+q:Math.round(it.wt*1000)+' g'}</span></summary>
+<div class="bd">
 <div class="pic">${ICON[it.ic]}</div>
-<h3 class="nm jp">${it.jp}</h3><p class="sub jp">${it.sub}</p>
+<p class="sub jp" style="margin:0">${it.sub}</p>
 <dl class="meta"><dt>店</dt><dd class="jp">${it.where}</dd>${it.price?`<dt>價格</dt><dd>${it.price}（含稅）</dd>`:''}</dl>
 <p class="note">${it.note}</p>${it.warn?`<p class="warn">⚠ ${it.warn}</p>`:''}
 <div class="row"><button class="show" data-s="${it.id}">給店員看</button>
 <div class="qty" aria-label="已買數量"><button data-m="${it.id}" aria-label="減少">−</button><span>${q}</span><button data-p="${it.id}" aria-label="增加">＋</button></div>
 <span class="wt">約 ${Math.round(it.wt*1000)} g／個</span></div>
-<a class="img" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(IMQ[it.id])}" target="_blank" rel="noopener">📷 看包裝圖片（Google 圖片）</a></article>`};
-const render=()=>{document.getElementById('main').innerHTML=Object.keys(CITY).map(r=>`<section class="band city" id="${r}"><div class="wrap"><h2><i style="background:${C[r]}"></i>${CITY[r][0]}</h2><p class="lead">${CITY[r][1]}</p><div class="grid">${items.filter(i=>i.r===r).map(card).join('')}</div></div></section>`).join('');tally()};
+<a class="img" href="https://www.google.com/search?tbm=isch&q=${encodeURIComponent(IMQ[it.id])}" target="_blank" rel="noopener">📷 看包裝圖片（Google 圖片）</a></div></details>`};
+const render=()=>{document.getElementById('main').innerHTML=Object.keys(CITY).map(r=>`<section class="band city" id="${r}"><div class="wrap"><h2><i style="background:${C[r]}"></i>${CITY[r][0]}</h2><p class="lead">${CITY[r][1]}</p><div class="tools"><button data-x="${r}" data-o="1">全部展開</button><button data-x="${r}" data-o="0">全部收合</button></div><div class="grid">${items.filter(i=>i.r===r).map(i=>card(i,false)).join('')}</div></div></section>`).join('');tally()};
 const tally=()=>{const t=items.reduce((s,i)=>s+(st[i.id]||0)*i.wt,0);document.getElementById('tot').textContent=t.toFixed(2);document.getElementById('bud2').textContent=bud.toFixed(1);const f=document.getElementById('fill');f.style.width=Math.min(100,t/bud*100)+'%';f.classList.toggle('over',t>bud);const l=bud-t;document.getElementById('left').textContent=l>=0?`還剩 ${l.toFixed(2)} kg`:`超過 ${(-l).toFixed(2)} kg`};
 const ov=document.getElementById('ov'),ovb=document.getElementById('ovb');
 const open=it=>{ovb.style.setProperty('--oc',HEX[it.r]);ovb.innerHTML=`<div class="greet jp">すみません、この商品を探しています。</div><div class="svg">${ICON[it.ic]}</div><div class="on1 jp">${it.jp}</div><div class="on2 jp">${it.sub}</div><div class="q jp">${it.ask}</div><div class="zh">${it.askz}</div>`;ov.classList.add('on');document.getElementById('ovx').focus()};
@@ -218,7 +233,7 @@ const openP=p=>{ovb.style.setProperty('--oc','#23372d');ovb.innerHTML=`<div clas
 const close=()=>ov.classList.remove('on');
 document.getElementById('ovx').addEventListener('click',close);
 document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
-document.getElementById('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.s||b.dataset.m||b.dataset.p;const it=items.find(i=>i.id===id);if(!it)return;if(b.dataset.s)return open(it);st[id]=Math.max(0,(st[id]||0)+(b.dataset.p?1:-1));save();const el=document.getElementById('t-'+id);el.outerHTML=card(it);tally()});
+document.getElementById('main').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x){document.querySelectorAll('#'+b.dataset.x+' details.tag').forEach(d=>d.open=b.dataset.o==='1');return}const id=b.dataset.s||b.dataset.m||b.dataset.p;const it=items.find(i=>i.id===id);if(!it)return;if(b.dataset.s)return open(it);st[id]=Math.max(0,(st[id]||0)+(b.dataset.p?1:-1));save();const el=document.getElementById('t-'+id);el.outerHTML=card(it,el.open);tally()});
 document.getElementById('ph').innerHTML=PH.map((p,i)=>`<button data-i="${i}"><span class="j jp">${p[0]}</span><span class="z">${p[1]}</span></button>`).join('');
 document.getElementById('ph').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openP(PH[b.dataset.i])});
 const bi=document.getElementById('bud');bi.value=bud;bi.addEventListener('input',()=>{const v=parseFloat(bi.value);if(v>0){bud=v;save();tally()}});
